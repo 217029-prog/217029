@@ -1,0 +1,338 @@
+import React, { useState, useEffect } from 'react';
+import { ChevronRight, ChevronLeft, BookOpen, Coffee, Coins, Crown, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react';
+
+const App = () => {
+  const [activeTab, setActiveTab] = useState('home');
+  const [currentQuizIndex, setCurrentQuizIndex] = useState(0);
+  const [score, setScore] = useState(0);
+  const [showResult, setShowResult] = useState(false);
+  const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const [isAnswered, setIsAnswered] = useState(false);
+
+  const sections = {
+    home: { title: "首頁", icon: <BookOpen className="w-5 h-5" /> },
+    emperors: { title: "歷代皇帝", icon: <Crown className="w-5 h-5" /> },
+    culture: { title: "文化藝術", icon: <BookOpen className="w-5 h-5" /> },
+    food: { title: "飲食文化", icon: <Coffee className="w-5 h-5" /> },
+    currency: { title: "幣制經濟", icon: <Coins className="w-5 h-5" /> },
+    quiz: { title: "知識測驗", icon: <CheckCircle className="w-5 h-5" /> }
+  };
+
+  const quizData = [
+    {
+      question: "清朝入關後的首位皇帝是哪一位？",
+      options: ["皇太極", "順治", "康熙", "乾隆"],
+      answer: 1,
+      explanation: "順治皇帝（福臨）是清朝入主中原後的第一位皇帝。"
+    },
+    {
+      question: "哪位皇帝在位期間修纂了規模宏大的《四庫全書》？",
+      options: ["雍正", "康熙", "嘉慶", "乾隆"],
+      answer: 3,
+      explanation: "乾隆皇帝下令編纂《四庫全書》，是中國歷史上規模最大的叢書。"
+    },
+    {
+      question: "清代文人為了躲避「文字獄」的政治迫害，轉而研究古籍考據，形成了什麼學派？",
+      options: ["理學", "乾嘉學派", "心學", "公羊學派"],
+      answer: 1,
+      explanation: "乾嘉學派以考據學著稱，是清代學術的主流。"
+    },
+    {
+      question: "清朝著名的「四大徽班進京」演變成了哪種著名的戲曲？",
+      options: ["粵劇", "崑曲", "京劇", "豫劇"],
+      answer: 2,
+      explanation: "徽班進京後吸收多種腔調，最終形成了影響深遠的京劇。"
+    },
+    {
+      question: "關於「滿漢全席」的描述，下列何者正確？",
+      options: ["僅包含漢族菜餚", "是乾隆皇帝個人的減肥餐", "旨在消解滿漢隔閡，匯集兩族精華", "起源於清初順治時期"],
+      answer: 2,
+      explanation: "滿漢全席是清代宮廷盛宴，象徵滿漢一體。"
+    },
+    {
+      question: "清代貨幣制度中，大額交易通常使用什麼？",
+      options: ["銅錢", "白銀（銀兩）", "黃金", "貝幣"],
+      answer: 1,
+      explanation: "清代採銀錢並行，大額用銀，小額用錢。"
+    },
+    {
+      question: "清代著名的「龍洋」是指什麼？",
+      options: ["一種皇帝專用的綢緞", "一種印有龍紋的清末銀幣", "清朝的海軍艦隊", "一種宮廷御用的酒"],
+      answer: 1,
+      explanation: "龍洋是清末效仿外國鑄造的銀幣「光緒元寶」，因背面有龍紋而得名。"
+    },
+    {
+      question: "哪位皇帝在位61年，開創了盛世基礎，曾平定三藩、收復台灣？",
+      options: ["康熙", "雍正", "咸豐", "光緒"],
+      answer: 0,
+      explanation: "康熙皇帝是中國歷史上在位時間最長的皇帝之一，奠定了大清盛世。"
+    },
+    {
+      question: "清朝最後一位皇帝是誰？",
+      options: ["同治", "光緒", "宣統（溥儀）", "嘉慶"],
+      answer: 2,
+      explanation: "宣統皇帝溥儀於1912年退位，結束了中國兩千多年的封建帝制。"
+    },
+    {
+      question: "清代滿族婦女穿著的特色鞋子被稱為？",
+      options: ["三寸金蓮", "花盆底鞋", "草鞋", "長靴"],
+      answer: 1,
+      explanation: "花盆底鞋是滿族婦女特有的高底鞋。"
+    }
+  ];
+
+  const handleAnswerClick = (index) => {
+    if (isAnswered) return;
+    setSelectedAnswer(index);
+    setIsAnswered(true);
+    if (index === quizData[currentQuizIndex].answer) {
+      setScore(score + 1);
+    }
+  };
+
+  const nextQuestion = () => {
+    if (currentQuizIndex < quizData.length - 1) {
+      setCurrentQuizIndex(currentQuizIndex + 1);
+      setSelectedAnswer(null);
+      setIsAnswered(false);
+    } else {
+      setShowResult(true);
+    }
+  };
+
+  const resetQuiz = () => {
+    setScore(0);
+    setCurrentQuizIndex(0);
+    setShowResult(false);
+    setSelectedAnswer(null);
+    setIsAnswered(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-stone-50 text-stone-900 font-sans">
+      {/* Navigation */}
+      <nav className="bg-amber-800 text-white shadow-lg sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-4">
+          <div className="flex justify-between items-center py-4">
+            <h1 className="text-2xl font-bold flex items-center gap-2">
+              <span className="bg-yellow-500 text-amber-900 p-1 rounded">大清</span> 歷史學習網
+            </h1>
+            <div className="hidden md:flex gap-6">
+              {Object.entries(sections).map(([id, { title, icon }]) => (
+                <button
+                  key={id}
+                  onClick={() => setActiveTab(id)}
+                  className={`flex items-center gap-1 hover:text-yellow-300 transition ${activeTab === id ? 'text-yellow-400 border-b-2 border-yellow-400' : ''}`}
+                >
+                  {icon} {title}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Main Content */}
+      <main className="max-w-4xl mx-auto p-6 mt-4">
+        {activeTab === 'home' && (
+          <div className="space-y-8 animate-in fade-in duration-500">
+            <div className="bg-white p-8 rounded-xl shadow-md border-t-4 border-amber-800">
+              <h2 className="text-3xl font-bold text-amber-900 mb-4">歡迎來到大清帝國專題學習</h2>
+              <p className="text-lg leading-relaxed text-stone-700">
+                清朝（1644年－1911年）是中國歷史上最後一個封建王朝。這是一個滿漢文化深度融合、疆域擴張與劇烈變革並存的時代。透過本網站，您將深入了解這個王朝的皇帝傳奇、文化風貌、特色飲食與貨幣制度。
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+                <div onClick={() => setActiveTab('emperors')} className="p-4 bg-amber-50 rounded-lg cursor-pointer hover:bg-amber-100 transition border border-amber-200">
+                  <h3 className="font-bold text-amber-800 flex items-center gap-2"><Crown /> 了解歷代皇帝</h3>
+                  <p className="text-sm">從康雍乾盛世到晚清的內憂外患。</p>
+                </div>
+                <div onClick={() => setActiveTab('quiz')} className="p-4 bg-green-50 rounded-lg cursor-pointer hover:bg-green-100 transition border border-green-200">
+                  <h3 className="font-bold text-green-800 flex items-center gap-2"><CheckCircle /> 挑戰知識測驗</h3>
+                  <p className="text-sm">測試您對清朝歷史的掌握程度。</p>
+                </div>
+              </div>
+            </div>
+            <div className="text-center italic text-stone-500">
+              「江山代有才人出，各領風騷數百年。」 — 趙翼
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'emperors' && (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-amber-900 border-b-2 border-amber-200 pb-2 flex items-center gap-2">
+              <Crown className="text-amber-600" /> 清朝主要皇帝簡介
+            </h2>
+            <div className="grid gap-4">
+              {[
+                { name: "康熙 (玄燁)", period: "在位 61 年", desc: "奠定基業，收復台灣，親征噶爾丹，開創盛世基礎。" },
+                { name: "雍正 (胤禛)", period: "在位 13 年", desc: "整頓吏治，設立軍機處，推行火耗歸公，極度勤政。" },
+                { name: "乾隆 (弘曆)", period: "在位 60 年", desc: "自稱十全老人，疆域最大，編纂《四庫全書》，晚期貪腐漸生。" },
+                { name: "道光 (旻寧)", period: "在位 30 年", desc: "面臨第一次鴉片戰爭，簽署南京條約，國運轉折。" },
+                { name: "宣統 (溥儀)", period: "在位 3 年", desc: "末代皇帝，辛亥革命後退位，終結帝制。" }
+              ].map((emp, i) => (
+                <div key={i} className="bg-white p-4 rounded-lg shadow border-l-4 border-amber-600">
+                  <h3 className="text-xl font-bold text-amber-800">{emp.name} <span className="text-sm font-normal text-stone-500 ml-2">{emp.period}</span></h3>
+                  <p className="mt-2 text-stone-700">{emp.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'culture' && (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-amber-900 border-b-2 border-amber-200 pb-2 flex items-center gap-2">
+              <BookOpen className="text-amber-600" /> 滿漢融合的文化藝術
+            </h2>
+            <div className="bg-white p-6 rounded-xl shadow">
+              <div className="space-y-6">
+                <section>
+                  <h3 className="text-lg font-bold text-amber-700">● 文字獄與乾嘉學派</h3>
+                  <p className="text-stone-700">清廷初期嚴打異議，導致文人轉向不問政治的考據學，雖然抑制了思想創新，卻讓古籍整理達到高峰。</p>
+                </section>
+                <section>
+                  <h3 className="text-lg font-bold text-amber-700">● 文學巔峰：《紅樓夢》</h3>
+                  <p className="text-stone-700">曹雪芹所著的《紅樓夢》不僅是小說，更是研究清代社會、文化、飲食、服飾的百科全書。</p>
+                </section>
+                <section>
+                  <h3 className="text-lg font-bold text-amber-700">● 髮式與服飾</h3>
+                  <p className="text-stone-700">強推「剃髮易服」，漢人改穿馬褂長袍，滿族婦女穿著旗袍與特有的「花盆底鞋」。</p>
+                </section>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'food' && (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-amber-900 border-b-2 border-amber-200 pb-2 flex items-center gap-2">
+              <Coffee className="text-amber-600" /> 宮廷與民間的飲食饗宴
+            </h2>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="bg-white p-6 rounded-xl shadow border-t-4 border-red-400">
+                <h3 className="text-xl font-bold mb-3 text-red-800">滿漢全席</h3>
+                <p className="text-stone-600 text-sm">集山珍海味之大成，包含燕窩、熊掌、鹿茸等高級食材，是滿漢文化融合在餐桌上的最高體現。</p>
+              </div>
+              <div className="bg-white p-6 rounded-xl shadow border-t-4 border-yellow-400">
+                <h3 className="text-xl font-bold mb-3 text-yellow-800">餑餑文化</h3>
+                <p className="text-stone-600 text-sm">滿族特色點心，如薩其馬、小窩頭等。清代宮廷對點心的製作極為講究。</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'currency' && (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-amber-900 border-b-2 border-amber-200 pb-2 flex items-center gap-2">
+              <Coins className="text-amber-600" /> 幣制與經濟發展
+            </h2>
+            <div className="bg-amber-900 text-white p-6 rounded-xl shadow-lg">
+              <div className="flex flex-col md:flex-row gap-8 items-center">
+                <div className="flex-1">
+                  <h3 className="text-xl font-bold mb-2 text-yellow-400">銀錢並行制度</h3>
+                  <ul className="list-disc list-inside space-y-2 text-amber-50">
+                    <li><strong>白銀：</strong> 稱量貨幣，用於大額交易、稅收與官員薪俸。</li>
+                    <li><strong>銅錢：</strong> 面值固定（制錢），用於日常零星消費。</li>
+                    <li><strong>匯兌：</strong> 十九世紀後出現了「票號」（如山西票號）處理匯兌業務。</li>
+                  </ul>
+                </div>
+                <div className="w-full md:w-1/3 p-4 bg-amber-800 rounded-lg text-center border border-amber-700">
+                  <p className="text-xs uppercase tracking-widest text-amber-300">清末變革</p>
+                  <p className="text-lg font-bold">光緒元寶 (龍洋)</p>
+                  <p className="text-sm text-amber-200">機器鑄造的標準銀幣</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'quiz' && (
+          <div className="bg-white p-8 rounded-xl shadow-lg border-2 border-amber-100">
+            {!showResult ? (
+              <div className="space-y-6">
+                <div className="flex justify-between items-center border-b pb-4">
+                  <h2 className="text-xl font-bold text-amber-900">清朝歷史知識測驗</h2>
+                  <span className="text-stone-500 font-medium">問題 {currentQuizIndex + 1} / {quizData.length}</span>
+                </div>
+                
+                <h3 className="text-lg font-semibold text-stone-800">{quizData[currentQuizIndex].question}</h3>
+                
+                <div className="grid gap-3">
+                  {quizData[currentQuizIndex].options.map((option, i) => (
+                    <button
+                      key={i}
+                      onClick={() => handleAnswerClick(i)}
+                      className={`p-4 text-left rounded-lg border transition-all ${
+                        isAnswered
+                          ? i === quizData[currentQuizIndex].answer
+                            ? 'bg-green-100 border-green-500'
+                            : i === selectedAnswer
+                            ? 'bg-red-100 border-red-500'
+                            : 'bg-stone-50 border-stone-200'
+                          : 'hover:bg-amber-50 border-stone-300'
+                      }`}
+                      disabled={isAnswered}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="w-8 h-8 flex items-center justify-center rounded-full bg-stone-200 text-sm font-bold">
+                          {String.fromCharCode(65 + i)}
+                        </span>
+                        {option}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+
+                {isAnswered && (
+                  <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-lg animate-in slide-in-from-bottom-2">
+                    <p className="font-bold flex items-center gap-2 mb-1">
+                      {selectedAnswer === quizData[currentQuizIndex].answer ? (
+                        <span className="text-green-600 flex items-center gap-1"><CheckCircle size={18} /> 答對了！</span>
+                      ) : (
+                        <span className="text-red-600 flex items-center gap-1"><AlertCircle size={18} /> 答錯了...</span>
+                      )}
+                    </p>
+                    <p className="text-stone-700">{quizData[currentQuizIndex].explanation}</p>
+                    <button 
+                      onClick={nextQuestion}
+                      className="mt-4 w-full py-2 bg-amber-800 text-white rounded-lg hover:bg-amber-700 transition font-bold"
+                    >
+                      {currentQuizIndex === quizData.length - 1 ? '查看結果' : '下一題'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-center py-10 space-y-6">
+                <div className="inline-block p-4 bg-amber-100 rounded-full mb-4">
+                  <CheckCircle size={64} className="text-amber-800" />
+                </div>
+                <h2 className="text-3xl font-bold text-amber-900">測驗結束！</h2>
+                <div className="text-5xl font-black text-amber-800">
+                  {score * 10} <span className="text-xl">分</span>
+                </div>
+                <p className="text-stone-600">您的答對率為 {score}/{quizData.length}</p>
+                <div className="bg-stone-50 p-4 rounded-lg text-sm text-stone-500">
+                  {score === 10 ? '太完美了！您對清朝歷史瞭如指掌！' : score >= 7 ? '非常優秀！您的歷史底子很扎實。' : '再接再厲！您可以重新閱讀資料後再嘗試。'}
+                </div>
+                <button 
+                  onClick={resetQuiz}
+                  className="flex items-center gap-2 mx-auto px-6 py-3 bg-amber-800 text-white rounded-full hover:bg-amber-700 transition font-bold"
+                >
+                  <RefreshCw size={18} /> 重新挑戰
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+
+      <footer className="mt-12 py-8 bg-stone-200 text-stone-600 text-center text-sm">
+        <p>© 2024 大清歷史專題學習網 - 寓教於樂，探索古今</p>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
